@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải Cầu Lông Knockout 64 Đôi - Sơ Đồ Nhánh Đấu</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3340;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.15);
+      --win: #10b981;
+      --win-soft: rgba(16, 185, 129, 0.14);
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 20px;
+    }
+    .header-top {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .btn-reload {
+      background: var(--accent-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+    .btn-reload:hover { background: var(--accent); color: #fff; }
+
+    nav {
+      max-width: 1440px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    input[type="text"], select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input[type="text"] { min-width: 260px; flex: 1; max-width: 400px; }
+
+    /* CHAMPION BANNER */
+    .champion-card {
+      background: linear-gradient(135deg, #1f242e 0%, #171a21 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .champion-label {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .champion-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    /* TREE BRACKET */
+    .bracket-wrapper {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .bracket-grid {
+      display: flex;
+      gap: 44px;
+      min-width: 1380px;
+      align-items: stretch;
+    }
+    .round-col {
+      display: flex;
+      flex-direction: column;
+      width: 220px;
+      flex-shrink: 0;
+    }
+    .round-header {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .round-matches {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      flex: 1;
+      gap: 12px;
+    }
+    .match-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      font-size: 0.82rem;
+    }
+    .match-card.highlight {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+    .match-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--muted);
+      font-size: 0.72rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    .team-row + .team-row { border-top: 1px solid var(--border); }
+    .team-row.winner {
+      background: var(--win-soft);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .team-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .team-name.empty { color: #6b7280; font-style: italic; }
+    .team-score {
+      font-weight: 700;
+      min-width: 22px;
+      text-align: right;
+    }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-done { background: var(--win-soft); color: #6ee7b7; }
+    .badge-wait { background: rgba(156, 163, 175, 0.15); color: #d1d5db; }
+    .badge-live { background: var(--accent-soft); color: #fca5a5; }
+
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .rule-card h4 { color: var(--accent); margin-bottom: 6px; }
+    .empty-state {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <span class="brand-badge">KNOCKOUT 64</span>
+      <span id="tournamentTitle">GIẢI CẦU LÔNG LOẠI TRỰC TIẾP</span>
+    </div>
+    <div class="status-bar">
+      <span id="syncStatus">Đang chờ kết nối Google Sheets...</span>
+      <button class="btn-reload" onclick="loadAllData()">↻ Tải lại điểm</button>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('bracket', this)">🌳 Sơ đồ nhánh cây</button>
+    <button class="nav-btn" onclick="switchTab('schedule', this)">📋 Thứ tự trận đấu</button>
+    <button class="nav-btn" onclick="switchTab('players', this)">🏸 Vận động viên (64 đôi)</button>
+    <button class="nav-btn" onclick="switchTab('rules', this)">📖 Quy chế & Thông tin</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: SƠ ĐỒ CÂY -->
+  <section id="tab-bracket" class="section active">
+    <div class="champion-card">
+      <div>
+        <div class="champion-label">🏆 Nhà Vô Địch Giải Đấu</div>
+        <div class="champion-name" id="championName">Chưa xác định (Đang thi đấu)</div>
+      </div>
+      <div style="font-size: 2.2rem;">🏆</div>
+    </div>
+
+    <div class="section-title">Sơ đồ nhánh loại trực tiếp (64 đôi)</div>
+    <div class="toolbar">
+      <input type="text" id="searchBracket" placeholder="Tìm tên VĐV hoặc mã trận (VD: R64-01)..." oninput="renderBracket()" />
+      <select id="filterEventBracket" onchange="renderBracket()">
+        <option value="">Tất cả nội dung</option>
+      </select>
+    </div>
+
+    <div class="bracket-wrapper">
+      <div class="bracket-grid" id="bracketGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: THỨ TỰ TRẬN ĐẤU -->
+  <section id="tab-schedule" class="section">
+    <div class="section-title">Danh sách & Thứ tự trận đấu</div>
+    <div class="toolbar">
+      <input type="text" id="searchSchedule" placeholder="Tìm tên VĐV, sân đấu hoặc mã trận..." oninput="renderSchedule()" />
+      <select id="filterRound" onchange="renderSchedule()">
+        <option value="">Tất cả vòng đấu</option>
+        <option value="Vòng 1/32">Vòng 1/32</option>
+        <option value="Vòng 1/16">Vòng 1/16</option>
+        <option value="Vòng 1/8">Vòng 1/8</option>
+        <option value="Tứ kết">Tứ kết</option>
+        <option value="Bán kết">Bán kết</option>
+        <option value="Chung kết">Chung kết</option>
+      </select>
+      <select id="filterStatus" onchange="renderSchedule()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="Chưa đấu">Chưa đấu</option>
+        <option value="Đang đấu">Đang đấu</option>
+        <option value="Hoàn thành">Hoàn thành</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã trận</th>
+            <th>Vòng đấu</th>
+            <th>Nội dung</th>
+            <th>Sân / Giờ</th>
+            <th>Cặp VĐV A</th>
+            <th>Tỷ số</th>
+            <th>Cặp VĐV B</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: VẬN ĐỘNG VIÊN -->
+  <section id="tab-players" class="section">
+    <div class="section-title">Danh sách 64 đôi vận động viên</div>
+    <div class="toolbar">
+      <input type="text" id="searchPlayer" placeholder="Tìm mã cặp hoặc tên vận động viên..." oninput="renderPlayers()" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã cặp</th>
+            <th>VĐV 1</th>
+            <th>VĐV 2</th>
+            <th>Nội dung</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody id="playersBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: QUY CHẾ & THÔNG TIN -->
+  <section id="tab-rules" class="section">
+    <div class="section-title">Quy chế giải & Thông tin chung</div>
+    <div id="rulesContainer"></div>
+  </section>
+</main>
+
+<script>
+  // =========================================================================
+  // BƯỚC QUAN TRỌNG: DÁN 4 LINK CSV ĐÃ XUẤT BẢN TỪ GOOGLE SHEETS VÀO ĐÂY
+  // (Tệp -> Chia sẻ -> Xuất bản lên web -> Chọn từng tab -> Định dạng CSV)
+  // =========================================================================
+  const SHEET_CSV_URLS = {
+    Lich_thi_dau: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgAghGd7YWDVVHLAfnd3vCtvHxwEwwa9-0tM0F5g70tCg9RmVcPdjbZeChaDHLP4_4u7FdpSA8sgvw/pub?gid=0&single=true&output=csv",      // Dán link CSV của tab Lich_thi_dau
+    Danh_sach_VDV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgAghGd7YWDVVHLAfnd3vCtvHxwEwwa9-0tM0F5g70tCg9RmVcPdjbZeChaDHLP4_4u7FdpSA8sgvw/pub?gid=166366264&single=true&output=csv",     // Dán link CSV của tab Danh_sach_VDV
+    Dieu_le_thong_tin: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgAghGd7YWDVVHLAfnd3vCtvHxwEwwa9-0tM0F5g70tCg9RmVcPdjbZeChaDHLP4_4u7FdpSA8sgvw/pub?gid=272934615&single=true&output=csv", // Dán link CSV của tab Dieu_le_thong_tin
+    Cau_hinh_giai: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgAghGd7YWDVVHLAfnd3vCtvHxwEwwa9-0tM0F5g70tCg9RmVcPdjbZeChaDHLP4_4u7FdpSA8sgvw/pub?gid=1664395624&single=true&output=csv"      // Dán link CSV của tab Cau_hinh_giai
+  };
+
+  const ROUNDS_ORDER = ["Vòng 1/32", "Vòng 1/16", "Vòng 1/8", "Tứ kết", "Bán kết", "Chung kết"];
+  let matchesData = [];
+  let playersData = [];
+  let rulesData = [];
+  let configData = [];
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  // Bộ phân tích CSV chuẩn (hỗ trợ dấu phẩy trong ngoặc kép)
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ""; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+        row = []; cell = "";
+      } else { cell += ch; }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell.trim());
+      if (row.some(c => c !== "")) rows.push(row);
+    }
+    if (rows.length < 2) return [];
+    const headers = rows[0];
+    return rows.slice(1).map(r => {
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = r[idx] || ""; });
+      return obj;
+    });
+  }
+
+  async function fetchSheet(url) {
+    if (!url) return [];
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(url + sep + "t=" + Date.now());
+    const txt = await res.text();
+    return parseCSV(txt);
+  }
+
+  function buildDemoMatches() {
+    const counts = [32, 16, 8, 4, 2, 1];
+    const prefixes = ["R64", "R32", "R16", "QF", "SF", "FN"];
+    const demo = [];
+    ROUNDS_ORDER.forEach((rName, rIdx) => {
+      for (let i = 1; i <= counts[rIdx]; i++) {
+        const code = prefixes[rIdx] + "-" + String(i).padStart(2, "0");
+        demo.push({
+          Ma_tran: code,
+          Noi_dung: "",
+          Vong_dau: rName,
+          Nhanh_so: String(i),
+          San: "",
+          Gio_du_kien: "",
+          Doi_A: "",
+          Doi_B: "",
+          Diem_A: "",
+          Diem_B: "",
+          Nguoi_thang: "",
+          Trang_thai: "Chưa đấu"
+        });
+      }
+    });
+    return demo;
+  }
+
+  async function loadAllData() {
+    const statusEl = document.getElementById("syncStatus");
+    if (!SHEET_CSV_URLS.Lich_thi_dau) {
+      matchesData = buildDemoMatches();
+      statusEl.textContent = "Chế độ khung mẫu 64 đôi (Chưa dán link CSV Google Sheets)";
+      updateUI();
+      return;
+    }
+    try {
+      statusEl.textContent = "Đang tải dữ liệu từ Google Sheets...";
+      const [m, p, r, c] = await Promise.all([
+        fetchSheet(SHEET_CSV_URLS.Lich_thi_dau),
+        fetchSheet(SHEET_CSV_URLS.Danh_sach_VDV),
+        fetchSheet(SHEET_CSV_URLS.Dieu_le_thong_tin),
+        fetchSheet(SHEET_CSV_URLS.Cau_hinh_giai)
+      ]);
+      matchesData = m.length ? m : buildDemoMatches();
+      playersData = p;
+      rulesData = r;
+      configData = c;
+
+      const doneCount = matchesData.filter(x => x.Trang_thai === "Hoàn thành").length;
+      const waitCount = matchesData.length - doneCount;
+      statusEl.textContent = `Đã tải ${doneCount} trận có điểm • ${waitCount} trận chưa đấu`;
+      updateUI();
+    } catch (err) {
+      statusEl.textContent = "Lỗi tải dữ liệu. Kiểm tra lại link CSV đã Publish chưa.";
+    }
+  }
+
+  function updateUI() {
+    // Cập nhật tên giải nếu có
+    const titleObj = configData.find(x => x.Khoa === "Ten_giai");
+    if (titleObj && titleObj.Gia_tri) {
+      document.getElementById("tournamentTitle").textContent = titleObj.Gia_tri.toUpperCase();
+      document.title = titleObj.Gia_tri;
+    }
+
+    // Nhà vô địch từ trận FN-01
+    const finalMatch = matchesData.find(x => x.Ma_tran === "FN-01" || x.Vong_dau === "Chung kết");
+    const champEl = document.getElementById("championName");
+    champEl.textContent = (finalMatch && finalMatch.Nguoi_thang)
+      ? finalMatch.Nguoi_thang
+      : "Chưa xác định (Đang chờ kết quả Chung kết)";
+
+    // Đổ danh sách nội dung vào bộ lọc
+    const events = [...new Set(matchesData.map(m => m.Noi_dung).filter(Boolean))];
+    const evSelect = document.getElementById("filterEventBracket");
+    evSelect.innerHTML = '<option value="">Tất cả nội dung</option>' +
+      events.map(e => `<option value="${e}">${e}</option>`).join("");
+
+    renderBracket();
+    renderSchedule();
+    renderPlayers();
+    renderRules();
+  }
+
+  function renderBracket() {
+    const grid = document.getElementById("bracketGrid");
+    const keyword = document.getElementById("searchBracket").value.toLowerCase().trim();
+    const evFilter = document.getElementById("filterEventBracket").value;
+
+    grid.innerHTML = ROUNDS_ORDER.map(roundName => {
+      const roundMatches = matchesData
+        .filter(m => m.Vong_dau === roundName && (!evFilter || m.Noi_dung === evFilter))
+        .sort((a, b) => Number(a.Nhanh_so || 0) - Number(b.Nhanh_so || 0));
+
+      const cardsHtml = roundMatches.map(m => {
+        const aName = m.Doi_A || "Chưa xác định";
+        const bName = m.Doi_B || "Chưa xác định";
+        const isWinA = m.Nguoi_thang && m.Nguoi_thang === m.Doi_A;
+        const isWinB = m.Nguoi_thang && m.Nguoi_thang === m.Doi_B;
+        const isMatchHighlight = keyword && (
+          m.Ma_tran.toLowerCase().includes(keyword) ||
+          aName.toLowerCase().includes(keyword) ||
+          bName.toLowerCase().includes(keyword)
+        );
+        const metaRight = [m.San, m.Gio_du_kien].filter(Boolean).join(" • ") || m.Trang_thai || "Chưa đấu";
+
+        return `
+          <div class="match-card ${isMatchHighlight ? "highlight" : ""}">
+            <div class="match-meta">
+              <span>${m.Ma_tran}</span>
+              <span>${metaRight}</span>
+            </div>
+            <div class="team-row ${isWinA ? "winner" : ""}">
+              <span class="team-name ${!m.Doi_A ? "empty" : ""}" title="${aName}">${aName}</span>
+              <span class="team-score">${m.Diem_A || "-"}</span>
+            </div>
+            <div class="team-row ${isWinB ? "winner" : ""}">
+              <span class="team-name ${!m.Doi_B ? "empty" : ""}" title="${bName}">${bName}</span>
+              <span class="team-score">${m.Diem_B || "-"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="round-col">
+          <div class="round-header">${roundName} (${roundMatches.length})</div>
+          <div class="round-matches">${cardsHtml}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderSchedule() {
+    const tbody = document.getElementById("scheduleBody");
+    const kw = document.getElementById("searchSchedule").value.toLowerCase().trim();
+    const rFilter = document.getElementById("filterRound").value;
+    const sFilter = document.getElementById("filterStatus").value;
+
+    const filtered = matchesData.filter(m => {
+      if (rFilter && m.Vong_dau !== rFilter) return false;
+      if (sFilter && m.Trang_thai !== sFilter) return false;
+      if (kw) {
+        const hay = `${m.Ma_tran} ${m.Doi_A} ${m.Doi_B} ${m.San}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    tbody.innerHTML = filtered.map(m => {
+      const badgeClass = m.Trang_thai === "Hoàn thành" ? "badge-done"
+        : (m.Trang_thai === "Đang đấu" ? "badge-live" : "badge-wait");
+      const score = (m.Diem_A !== "" || m.Diem_B !== "") ? `${m.Diem_A || 0} - ${m.Diem_B || 0}` : "vs";
+      return `
+        <tr>
+          <td><strong>${m.Ma_tran}</strong></td>
+          <td>${m.Vong_dau}</td>
+          <td>${m.Noi_dung || "-"}</td>
+          <td>${[m.San, m.Gio_du_kien].filter(Boolean).join(" • ") || "-"}</td>
+          <td>${m.Doi_A || "<span style='color:#6b7280'>Chưa xác định</span>"}</td>
+          <td><strong>${score}</strong></td>
+          <td>${m.Doi_B || "<span style='color:#6b7280'>Chưa xác định</span>"}</td>
+          <td><span class="badge ${badgeClass}">${m.Trang_thai || "Chưa đấu"}</span></td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderPlayers() {
+    const tbody = document.getElementById("playersBody");
+    const kw = document.getElementById("searchPlayer").value.toLowerCase().trim();
+    if (!playersData.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Chưa có dữ liệu VĐV hoặc chưa kết nối tab Danh_sach_VDV.</td></tr>';
+      return;
+    }
+    const filtered = playersData.filter(p => {
+      if (!kw) return true;
+      return `${p.Ma_cap} ${p.VDV_1} ${p.VDV_2} ${p.Noi_dung}`.toLowerCase().includes(kw);
+    });
+    tbody.innerHTML = filtered.map(p => `
+      <tr>
+        <td><strong>${p.Ma_cap}</strong></td>
+        <td>${p.VDV_1 || "-"}</td>
+        <td>${p.VDV_2 || "-"}</td>
+        <td>${p.Noi_dung || "-"}</td>
+        <td>${p.Ghi_chu || ""}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderRules() {
+    const box = document.getElementById("rulesContainer");
+    const valid = rulesData.filter(r => r.Tieu_de || r.Noi_dung);
+    if (!valid.length) {
+      box.innerHTML = '<div class="rule-card empty-state">Hiện chưa cập nhật nội dung quy chế & thông tin giải.</div>';
+      return;
+    }
+    box.innerHTML = valid.map(r => `
+      <div class="rule-card">
+        <h4>${[r.Loai_muc, r.Dieu_muc, r.Tieu_de].filter(Boolean).join(" • ")}</h4>
+        <p>${r.Noi_dung || ""}</p>
+      </div>
+    `).join("");
+  }
+
+  loadAllData();
+</script>
+</body>
+</html>
